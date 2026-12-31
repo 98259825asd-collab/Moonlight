@@ -698,3 +698,99 @@ button { font-family: inherit; cursor: pointer; }
   .mini-result.is-in { animation: none; }
   .btn:hover, .sample-card__btn:hover { transform: none; }
 }
+
+/* ══════════════════ HERO PRODUCT SWITCH ══════════════════ */
+.hero__switch {
+  display: inline-flex; gap: 6px; padding: 5px; margin: 0 0 14px;
+  border-radius: 999px; background: rgba(248, 244, 236, 0.06); border: 1px solid rgba(212, 175, 55, 0.4);
+}
+.hero__switch-btn {
+  font-family: var(--font-ui); font-weight: 600; font-size: 0.68rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--gold-soft); background: transparent; border: 0;
+  border-radius: 999px; padding: 0.62em 1.05em; cursor: pointer; white-space: nowrap;
+  transition: background 0.2s, color 0.2s;
+}
+.hero__switch-btn:hover { color: var(--gold-bright); }
+.hero__switch-btn.is-active { background: var(--gold-bright); color: var(--navy-900); }
+
+/* ══════════════════ TWO READINGS (PRODUCTS) ══════════════════ */
+.products {
+  padding: clamp(64px, 8vw, 108px) 0 clamp(40px, 5vw, 70px);
+  background: linear-gradient(180deg, var(--cream) 0%, #FBF8F1 100%);
+}
+.products__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 2.6vw, 30px); align-items: stretch; }
+.product-card {
+  display: flex; flex-direction: column; padding: clamp(22px, 3vw, 36px);
+  border-radius: var(--radius); background: var(--paper); border: 1px solid rgba(212, 175, 55, 0.45);
+  box-shadow: var(--shadow-card); min-width: 0;
+}
+.product-card--featured { border-color: rgba(212, 175, 55, 0.8); box-shadow: 0 34px 70px -36px rgba(8, 14, 31, 0.45); }
+.product-card .tag { align-self: flex-start; }
+.product-card h3 { font-size: clamp(1.45rem, 2.1vw, 1.85rem); line-height: 1.14; color: var(--ink); margin: 14px 0 8px; text-wrap: balance; }
+.product-card__meta {
+  font-family: var(--font-ui); font-weight: 500; font-size: 0.72rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--gold-ink); margin-bottom: 18px;
+}
+.product-card .check-list { margin-top: 6px; }
+.check-list--dark li {
+  color: var(--ink-soft);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7' fill='none' stroke='%239A7A26' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.product-card__previews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; }
+.product-card__thumb {
+  display: block; padding: 0; border: 1px solid rgba(212, 175, 55, 0.55); border-radius: 12px; overflow: hidden;
+  background: var(--navy); cursor: zoom-in; box-shadow: 0 20px 40px -26px rgba(8, 14, 31, 0.55);
+  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.product-card__thumb:hover { transform: translateY(-4px); box-shadow: 0 28px 50px -26px rgba(8, 14, 31, 0.6); }
+.product-card__thumb img { display: block; width: 100%; height: auto; }
+.product-card__sample-note {
+  font-family: var(--font-ui); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); margin: 0 0 14px;
+}
+.product-card__actions { margin-top: auto; padding-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.link-arrow--dark { color: var(--gold-ink); }
+.link-arrow--dark:hover { color: var(--burgundy); }
+.why__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ══════════════════ MINI READING TABS ══════════════════ */
+.mini-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.mini-tab {
+  font-family: var(--font-ui); font-weight: 600; font-size: 0.72rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-soft); background: var(--paper);
+  border: 1px solid rgba(212, 175, 55, 0.5); border-radius: 999px; padding: 0.85em 1.3em;
+  cursor: pointer; transition: background 0.2s, color 0.2s, border-color 0.2s; text-align: left;
+}
+.mini-tab:hover { border-color: var(--gold-deep); color: var(--ink); }
+.mini-tab.is-active { background: linear-gradient(180deg, #1A2745, #0F172A); color: var(--cream); border-color: var(--navy); }
+.mini-panel-body[hidden] { display: none; }
+
+/* ══════════════════ WESTERN MINI READING RESULT ══════════════════ */
+.astro-pillars .astro-pillar__value { font-family: var(--font-display); font-weight: 600; font-size: clamp(1.25rem, 2.1vw, 1.7rem); line-height: 1.1; color: var(--cream); }
+.astro-glyph { font-family: var(--font-display); font-size: 3.0rem; }
+.astro-glyph-sm { font-family: var(--font-display); }
+.astro-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0 2px; }
+.astro-chip {
+  font-family: var(--font-ui); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--gold-bright); border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 999px;
+  padding: 0.42em 0.85em; background: rgba(212, 175, 55, 0.08);
+}
+.astro-year-text { font-size: 1.02rem; line-height: 1.55; color: rgba(248, 244, 236, 0.8); }
+.inside--astro {
+  background:
+    radial-gradient(900px 420px at 92% 0%, rgba(212, 175, 55, 0.15), transparent 62%),
+    radial-gradient(800px 480px at 4% 100%, rgba(43, 65, 110, 0.5), transparent 64%),
+    linear-gradient(180deg, #0B1327 0%, var(--navy) 100%);
+}
+
+@media (max-width: 880px) {
+  .products__grid { grid-template-columns: 1fr; }
+  .hero__switch { width: 100%; }
+  .hero__switch-btn { flex: 1 1 0; white-space: normal; }
+}
+@media (max-width: 520px) {
+  .mini-tab { width: 100%; }
+  .product-card__previews { gap: 8px; }
+  .why__actions .btn { width: 100%; }
+  .final-cta__actions .btn { width: 100%; }
+}

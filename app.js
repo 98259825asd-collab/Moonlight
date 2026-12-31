@@ -9,8 +9,10 @@
   'use strict';
 
   var GUMROAD_URL = 'https://9332638383031.gumroad.com/l/2027-korean-saju';
+  var WEST_GUMROAD_URL = 'https://9332638383031.gumroad.com/l/2027-natal-chart-forecast';
   var MIN_DATE = '1940-01-01';
   var MAX_NAME = 40;
+  var ASTRO_SIGNS = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
 
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -54,6 +56,107 @@
     if (iso < MIN_DATE) return { error: 'The free mini reading covers birth dates from 1 January 1940 onward.' };
     if (iso > todayIso()) return { error: 'Please enter a birth date that has already happened.' };
     return { iso: iso, y: y, mo: mo, d: d };
+  }
+
+  /* ─────────────── Western astrology helpers (Sun sign from date) ─────────────── */
+  var _sunList = null;
+  function sunIngressList() {
+    if (_sunList) return _sunList;
+    var out = [];
+    var T = window.ASTRO_SUN_INGRESS || {};
+    Object.keys(T).forEach(function (y) {
+      var arr = T[y] || [];
+      for (var i = 0; i < arr.length; i++) out.push({ t: Date.parse(arr[i]), sign: i });
+    });
+    out.sort(function (a, b) { return a.t - b.t; });
+    _sunList = out;
+    return out;
+  }
+  function sunSignForDate(parts) {
+    var t = Date.UTC(parts.y, parts.mo - 1, parts.d, 12, 0, 0);
+    var list = sunIngressList();
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].t <= t) idx = i; else break;
+    }
+    if (idx < 0) return null;
+    var best = list[idx];
+    var next = list[idx + 1] || null;
+    var boundary = (t - best.t < 86400000) || (next && next.t - t < 86400000);
+    return { index: best.sign, name: ASTRO_SIGNS[best.sign], boundary: !!boundary, prev: ASTRO_SIGNS[(best.sign + 11) % 12], nextSign: ASTRO_SIGNS[(best.sign + 1) % 12] };
+  }
+  var MODALITY_HINT = { Cardinal: 'begins &amp; leads', Fixed: 'sustains &amp; finishes', Mutable: 'adapts &amp; translates' };
+  var RULER_HINT = { Sun: 'vitality &amp; purpose', Moon: 'emotion &amp; comfort', Mercury: 'mind &amp; voice', Venus: 'love &amp; values', Mars: 'drive &amp; courage', Jupiter: 'growth &amp; faith', Saturn: 'structure &amp; mastery', Uranus: 'freedom &amp; change', Neptune: 'dreams &amp; compassion', Pluto: 'power &amp; rebirth' };
+
+  function buildAstroReading(sun, parts, name) {
+    var A = window.MOONLIGHT_ASTRO || {};
+    var s = (A.signs || {})[sun.name];
+    if (!s) return '';
+    var el = (A.elements || {})[s.element] || {};
+    var wd = WEEKDAYS[new Date(Date.UTC(parts.y, parts.mo - 1, parts.d)).getUTCDay()];
+    var prettyDate = parts.d + ' ' + MONTHS[parts.mo - 1] + ' ' + parts.y;
+    var greeting = name
+      ? '<em>' + esc(name) + '</em>, the Sun was in <em>' + esc(sun.name) + '</em> when you were born.'
+      : 'The Sun was in <em>' + esc(sun.name) + '</em> when you were born.';
+    var gifts = (s.gifts || []).map(function (g) { return '<li>' + esc(g) + '</li>'; }).join('');
+    var keywords = (s.keywords || []).map(function (k) { return '<span class="astro-chip">' + esc(k) + '</span>'; }).join('');
+
+    return '' +
+      '<header class="result-head">' +
+        '<p class="eyebrow">Your free Western mini reading</p>' +
+        '<h3 class="result-title">' + greeting + '</h3>' +
+        '<p class="result-sub">' + esc(prettyDate) + ' · ' + esc(wd) + ' · tropical zodiac · Sun sign from your birth date</p>' +
+      '</header>' +
+
+      '<ol class="pillars astro-pillars" aria-label="Your Sun sign at a glance">' +
+        '<li class="pillar"><span class="pillar__label">Element</span><span class="astro-pillar__value">' + esc(s.element) + '</span><span class="pillar__pinyin">' + esc((el.motto || '').split('&').join('and')) + '</span></li>' +
+        '<li class="pillar"><span class="pillar__label">Modality</span><span class="astro-pillar__value">' + esc(s.modality) + '</span><span class="pillar__pinyin">' + MODALITY_HINT[s.modality] + '</span></li>' +
+        '<li class="pillar"><span class="pillar__label">Ruler</span><span class="astro-pillar__value">' + esc(s.ruler) + '</span><span class="pillar__pinyin">' + (RULER_HINT[s.ruler] || '') + '</span></li>' +
+        '<li class="pillar pillar--day"><span class="pillar__label">Keyword</span><span class="astro-pillar__value">' + esc(s.keyword) + '</span><span class="pillar__pinyin">' + esc(s.dates) + '</span></li>' +
+      '</ol>' +
+      '<p class="pillars-note">Sun sign from your birth date alone. Your Moon sign, Rising sign and full chart wheel are cast in the full 24-page Western report.' +
+        (sun.boundary ? ' <b>Your birthday falls on a Sun-sign change day</b> — your birth time decides between ' + esc(sun.prev) + ' and ' + esc(sun.nextSign) + '.' : '') + '</p>' +
+
+      '<div class="reading-grid">' +
+        '<article class="reading-block reading-block--dm">' +
+          '<p class="block-kicker">Sun in ' + esc(sun.name) + ' · ' + esc(s.element) + ' · ' + esc(s.modality) + '</p>' +
+          '<div class="dm-head">' +
+            '<span class="dm-hanja astro-glyph" aria-hidden="true">' + esc(s.glyph) + '</span>' +
+            '<div>' +
+              '<p class="dm-title">' + esc(sun.name) + ' — ' + esc(s.element) + ' ' + esc(s.modality) + '</p>' +
+              '<p class="dm-archetype">' + esc(s.title) + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<p class="dm-sub">' + esc(s.essence) + '</p>' +
+          '<div class="astro-chips">' + keywords + '</div>' +
+          '<p class="dm-label">Natural gifts</p>' +
+          '<ul class="strength-list">' + gifts + '</ul>' +
+          (s.shadow ? '<p class="dm-shadow"><span>Shadow to watch</span>' + esc(s.shadow) + '</p>' : '') +
+        '</article>' +
+
+        '<article class="reading-block reading-block--side">' +
+          '<p class="block-kicker">Your sign at a glance</p>' +
+          '<p class="zodiac-line"><span class="zodiac-hanja astro-glyph-sm" aria-hidden="true">' + esc(s.glyph) + '</span><span class="zodiac-name">' + esc(sun.name) + '</span></p>' +
+          '<p class="zodiac-note">' + esc(s.dates) + ' · ' + esc(s.polarity || '') + '</p>' +
+          '<div class="side-divider" role="presentation"></div>' +
+          '<p class="block-kicker">Your element — ' + esc(s.element) + '</p>' +
+          '<p class="el-summary"><b>' + esc(el.motto || '') + '</b> — ' + esc(el.gifts || '') + '</p>' +
+          '<p class="el-tip"><b>It needs</b> ' + esc(el.needs || '') + ' ' + esc(el.balance || '') + '</p>' +
+        '</article>' +
+
+        '<article class="reading-block reading-block--year">' +
+          '<p class="block-kicker">2027 preview · your Sun sign</p>' +
+          '<h4 class="year-headline">' + esc(s.focus || '') + '</h4>' +
+          '<p class="year-sub">2027 for ' + esc(sun.name) + ' Suns</p>' +
+          '<p class="astro-year-text">' + esc(s.y2027 || '') + '</p>' +
+        '</article>' +
+      '</div>' +
+
+      '<div class="bridge">' +
+        '<p class="bridge__q">Want your Moon sign, Rising sign, a full natal chart wheel and every 2027 transit dated to the day?</p>' +
+        '<a class="btn btn--gold btn--large" href="' + WEST_GUMROAD_URL + '" target="_blank" rel="noopener" data-gumroad>Unlock Your 24-Page Western Chart ($9) ' + ICON_ARROW + '</a>' +
+        '<p class="bridge__note">Instant 10-page 2027 Year Ahead guide included · personalized PDF emailed within 24 hours</p>' +
+      '</div>';
   }
 
   /* ─────────────── the mini reading (HTML string) ─────────────── */
@@ -248,6 +351,98 @@
     // the latest acceptable birth date is today
     try { dateInput.max = todayIso(); } catch (e) { /* noop */ }
 
+    /* ── hero product switcher ── */
+    var heroBtns = document.querySelectorAll('.hero__switch-btn');
+    var heroImg = document.getElementById('hero-art');
+    var heroCap = document.getElementById('hero-caption');
+    var HERO = {
+      saju: { alt: 'Moonlight Saju — Personalized 2027 Korean Saju Reading, cover art',
+              cap: '2027 · Year of the Fire Goat · <span class="nowrap">丁未</span>' },
+      astro: { alt: 'Moonlight Saju — 2027 Natal Chart & Astrology Forecast, cover art',
+               cap: '2027 · Tropical zodiac · Sun · Moon · Rising' }
+    };
+    function setHero(which) {
+      if (!heroImg) return;
+      var h = HERO[which] || HERO.saju;
+      var src = heroImg.getAttribute(which === 'astro' ? 'data-astro-src' : 'data-saju-src');
+      if (src) heroImg.src = src;
+      heroImg.alt = h.alt;
+      if (heroCap) heroCap.innerHTML = h.cap;
+      for (var i = 0; i < heroBtns.length; i++) {
+        var on = heroBtns[i].getAttribute('data-hero') === which;
+        heroBtns[i].classList.toggle('is-active', on);
+        heroBtns[i].setAttribute('aria-selected', on ? 'true' : 'false');
+      }
+    }
+    for (var hb = 0; hb < heroBtns.length; hb++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          var which = btn.getAttribute('data-hero');
+          setHero(which);
+          if (which === 'astro') selectTab('astro');
+        });
+      })(heroBtns[hb]);
+    }
+
+    /* ── mini reading tabs (Korean Saju | Western Astrology) ── */
+    var tabSaju = document.getElementById('tab-saju');
+    var tabAstro = document.getElementById('tab-astro');
+    var panelSaju = document.getElementById('panel-saju');
+    var panelAstro = document.getElementById('panel-astro');
+    function selectTab(which) {
+      var isAstro = which === 'astro';
+      if (tabSaju) { tabSaju.classList.toggle('is-active', !isAstro); tabSaju.setAttribute('aria-selected', !isAstro ? 'true' : 'false'); }
+      if (tabAstro) { tabAstro.classList.toggle('is-active', isAstro); tabAstro.setAttribute('aria-selected', isAstro ? 'true' : 'false'); }
+      if (panelSaju) panelSaju.hidden = isAstro;
+      if (panelAstro) panelAstro.hidden = !isAstro;
+    }
+    if (tabSaju) tabSaju.addEventListener('click', function () { selectTab('saju'); });
+    if (tabAstro) tabAstro.addEventListener('click', function () { selectTab('astro'); });
+
+    /* ── Western astrology mini form ── */
+    var aForm = document.getElementById('astro-form');
+    var aDate = document.getElementById('astro-date');
+    var aName = document.getElementById('astro-name');
+    var aErr = document.getElementById('astro-error');
+    var aRes = document.getElementById('astro-result');
+    if (aForm && aDate && aErr && aRes) {
+      try { aDate.max = todayIso(); } catch (e) { /* noop */ }
+      var aClear = function () { aErr.hidden = true; aErr.textContent = ''; };
+      aDate.addEventListener('input', aClear);
+      aForm.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        aClear();
+        var parts = validateDate(aDate.value);
+        if (parts.error) {
+          aErr.textContent = parts.error;
+          aErr.hidden = false;
+          aDate.focus();
+          return;
+        }
+        var sun = sunSignForDate(parts);
+        if (!sun || !window.MOONLIGHT_ASTRO) {
+          aErr.textContent = 'Sorry — we could not find that Sun sign. Please try another birth date.';
+          aErr.hidden = false;
+          return;
+        }
+        var nm = String(aName.value || '').trim().slice(0, MAX_NAME);
+        var html = buildAstroReading(sun, parts, nm);
+        if (!html) {
+          aErr.textContent = 'Sorry — something went wrong casting that date. Please try again.';
+          aErr.hidden = false;
+          return;
+        }
+        aRes.innerHTML = html;
+        aRes.hidden = false;
+        aRes.classList.remove('is-in');
+        void aRes.offsetWidth;
+        aRes.classList.add('is-in');
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        try { aRes.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); } catch (e2) { aRes.scrollIntoView(); }
+        try { aRes.focus({ preventScroll: true }); } catch (e3) { /* older browsers */ }
+      });
+    }
+
     function showError(msg) {
       errorBox.textContent = msg;
       errorBox.hidden = false;
@@ -342,7 +537,8 @@
   }
 
   // small hook for automated tests (not used by the page itself)
-  window.MoonlightSaju = { buildReading: buildReading, validateDate: validateDate };
+  window.MoonlightSaju = { buildReading: buildReading, validateDate: validateDate,
+    buildAstroReading: buildAstroReading, sunSignForDate: sunSignForDate };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
