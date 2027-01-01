@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://98259825asd-collab.github.io/Moonlight/sitemap.xml
